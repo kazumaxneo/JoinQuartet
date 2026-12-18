@@ -1,0 +1,17 @@
+/jq4
+__pycache__/
+*.fq
+*.fq.gz
+*.fastq
+*.fastq.gz
+*.sra
+*.hmm
+*.faa
+*.fna
+*.tsv
+*.log
+*.counts
+*.partial
+*.fa
+*.dom
+*.dmnd
