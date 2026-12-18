@@ -2,7 +2,7 @@
 
 A research prototype to screen short metagenomic reads for four local DNA junctions consistent with excision and circularization. Independent implementation based on the [public description of Claude Conjectures #19](https://conjectures.claude.com/genome-gazing/19). No original code, training labels or site coordinates were used.
 
-[淡水メタゲノムの検証手順](検証手順.md)
+[検証結果](検証結果.md) · [再実行の手順](検証手順.md)
 
 ## 目的
 

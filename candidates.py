@@ -6,12 +6,20 @@ from collections import defaultdict
 
 if len(sys.argv) not in (3, 4):
     sys.exit("python3 candidates.py results.tsv domains.tsv [reference.tsv]")
+frames = set()
+best = {}
 hits = defaultdict(set)
 refs = defaultdict(set)
 for path, field, store in zip(sys.argv[2:], ["profile", "subject"], [hits, refs]):
     with open(path) as f:
         for r in csv.DictReader(f, delimiter="\t"):
-            store[r["id"], r["edge"]].add(r[field])
+            key = r["id"], r["edge"]
+            if field == "profile":
+                frames.add((*key, r["frame"]))
+                best[key] = min(best.get(key, float("inf")), float(r["i_Evalue"]))
+            elif (*key, r["frame"]) not in frames:
+                continue
+            store[key].add(r[field])
 
 labels = ["00", "01", "10", "11"]
 out = csv.writer(sys.stdout, delimiter="\t", lineterminator="\n")
@@ -23,7 +31,7 @@ with open(sys.argv[1]) as f:
         header += [
             k + "_" + v for v in ("joined", "border1", "border2", "opposite", "ratio")
         ]
-    out.writerow(header)
+    out.writerow(header + ["minimum_each", "best_domain_iE"])
     for r in data:
         q = r["id"]
         candidates = [i for i, l in enumerate(labels) if (q, l) in hits]
@@ -45,4 +53,5 @@ with open(sys.argv[1]) as f:
             joined, a, b, opp = [n[i ^ j] for j in range(4)]
             den = joined + (a + b) / 2
             row.extend([joined, a, b, opp, round(joined / den, 5) if den else "NA"])
-        out.writerow(row)
+        minimum = min(int(x) for k in samples for x in r[k].split(","))
+        out.writerow(row + [minimum, best[key]])
